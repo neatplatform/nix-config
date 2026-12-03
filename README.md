@@ -78,6 +78,21 @@ modules/darwin/default.nix   Shared nix-darwin modules, reusable across hosts
 modules/home/default.nix     Shared home-manager modules, reusable across hosts
 ```
 
+## Make Targets
+
+The `Makefile` provides the most common operations; run `make` to list them all.
+
+```bash
+make                       # List all targets and variables (same as make help)
+make diff                  # Build and show what would change, without activating
+make switch                # Build and activate this machine's config (also the first time)
+make switch HOST=other     # Pick a host other than this machine
+make update                # Update all inputs
+make update INPUT=nixpkgs  # Update one input
+make ci                    # Run the same validation checks as CI
+make gc                    # Delete old generations and collect garbage
+```
+
 ## Commands
 
 | Command | Description |

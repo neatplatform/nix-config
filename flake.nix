@@ -115,7 +115,7 @@
         };
 
       # Platforms that get a formatter and a dev shell, independent of any host.
-      platforms = [ "aarch64-darwin" ];
+      platforms = [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ];
       eachPlatform = lib.genAttrs platforms;
     in {
       # One macOS system configuration per host.
