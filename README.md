@@ -1,1 +1,168 @@
 # nix-config
+
+Nix is a purely **functional package manager**.
+It treats packages like values in purely functional programming languages.
+Packages are built by functions that do not have side-effects, and they are **immutable**.
+
+## Quick Start
+
+1. Install the prerequisites, Nix itself (with the official installer), and clone this repo.
+   Open a new terminal after installing Nix so it is on your `PATH`.
+
+    ```bash
+    xcode-select --install  # Command Line Tools (git, compilers)
+    sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install)
+
+    # Enable flakes and the new `nix` command manually:
+    mkdir -p ~/.config/nix
+    echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
+
+    git clone https://github.com/neatplatform/nix-config.git
+    cd nix-config
+    ```
+
+2. On a new machine, add a host for it. Skip this step if the machine already has one.
+
+    ```bash
+    whoami                      # The username
+    scutil --get LocalHostName  # The hostname
+    ```
+
+    - Copy an existing host directory to `hosts/<your-hostname>/`, then update its `settings.nix` for the new machine.
+      `flake.nix` picks up every directory under `hosts/` automatically.
+    - Run `git add .`, since flakes only see files tracked by git.
+      An untracked host directory is silently ignored.
+
+3. Sign in to the App Store app (needed for `masApps`), then build and activate the config.
+   The first time, `darwin-rebuild` is not installed yet, so run it from nix-darwin directly:
+
+    ```bash
+    sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
+    ```
+
+    If activation stops on existing files in `/etc` (e.g., `/etc/bashrc`, `/etc/zshrc`),
+    rename each one with a `.before-nix-darwin` suffix and run the command again.
+
+4. From then on, apply changes with:
+
+    ```bash
+    sudo darwin-rebuild switch --flake .
+    ```
+
+## Concepts
+
+| Component | Description |
+| --------- | ----------- |
+| Nix | The package manager. It installs everything into `/nix/store`, in paths keyed by a hash of the inputs. |
+| Flakes | A standard way to declare *inputs* and *outputs* (your config). A `flake.lock` pins exact revisions. |
+| Module | A unit of config that declares *options* and sets values. `nix-darwin` and `home-manager` merge all modules into one system config. |
+| Derivation | A build recipe: inputs, build steps and outputs. Building one produces a `/nix/store` path. |
+| Generation | A snapshot of the system each time you run `darwin-rebuild switch`. Rolling back switches to an earlier one. |
+| Homebrew | Used for GUI apps (casks) and anything poorly packaged in nixpkgs. |
+| `nixpkgs` | The big repository of package definitions (~100k packages). |
+| `nix-darwin` | Brings NixOS-style declarative config to macOS: system packages, `defaults write` settings, and a Homebrew module. |
+| `nix-homebrew` | Installs Homebrew itself and pins it, along with its taps, through `flake.lock`. |
+| `home-manager` | Declaratively manages your user environment: *CLI tools*, *shell*, *dotfiles*, *git*, etc. |
+| `darwin-rebuild` | The CLI that builds the flake's `darwinConfigurations.<host>` and activates it. |
+
+## Files
+
+```
+flake.nix                    Entry point: declares inputs (dependencies) and outputs (configs)
+flake.lock                   Auto-generated lockfile pinning exact input revisions; commit it to git
+hosts/<hostname>/            One directory per machine; the name must match `scutil --get LocalHostName`
+  default.nix                TBD
+  settings.nix               Per-host values: platform, username, etc.
+home/default.nix             User environment (home-manager): CLI packages, shells, ssh, git, etc.
+modules/darwin/default.nix   Shared nix-darwin modules, reusable across hosts
+modules/home/default.nix     Shared home-manager modules, reusable across hosts
+```
+
+## Commands
+
+| Command | Description |
+| ------- | ----------- |
+| `darwin-rebuild build --flake .` | Build the config without activating it (result in `./result`). |
+| `darwin-rebuild check --flake .` | Build and run *activation* checks without switching. |
+| `darwin-rebuild switch` | Build and activate the config from the default flake location. |
+| `darwin-rebuild switch --flake .` | Build and activate the config for the current host from this flake. |
+| `darwin-rebuild switch --flake .#myhost` | Build and activate the config for a specific host. |
+| `darwin-rebuild --list-generations` | List all system generations. |
+| `darwin-rebuild switch --rollback` | Roll back to the previous generation. |
+| `darwin-rebuild switch --switch-generation 88` | Switch to a specific generation. |
+| `nix flake update` | Update all inputs and rewrite `flake.lock`. |
+| `nix flake update nixpkgs` | Update only the `nixpkgs` input. |
+| `nix flake metadata` | Show the flake's inputs and their locked revisions. |
+| `nix flake show` | List the flake's outputs. |
+| `nix flake check` | Evaluate the flake and run its checks. |
+| `nix search nixpkgs ripgrep` | Search nixpkgs for a package. |
+| `nix shell nixpkgs#ripgrep` | Open a shell with a package available, without installing it. |
+| `nix run nixpkgs#cowsay -- hello` | Run a package's program once, without installing it. |
+| `nix develop` | Enter the flake's development shell. |
+| `nix repl` | Start an interactive Nix REPL (run `:lf .` inside to load this flake and its `flake.lock`). |
+| `nix why-depends /run/current-system nixpkgs#git` | Explain why one store path depends on another. |
+| `nix-collect-garbage -d` | Delete old generations and unreachable store paths. |
+| `nix-collect-garbage --delete-older-than 30d` | Delete generations older than 30 days, then collect garbage. |
+| `nix store optimise` | Deduplicate identical files in the store via hard links. |
+
+## How Nix Achieves Reproducibility
+
+Nix builds every package in an isolated environment and stores the result at a path derived from a cryptographic
+hash of all of its inputs: *source code*, *dependencies*, *build scripts*, *compiler flags*, and the *build platform*.
+
+    /nix/store/<hash of all inputs>
+
+This guarantees:
+
+  - **Same inputs, same output.**
+      Any change to an input produces a new store path; unchanged inputs reuse the existing build.
+  - **No hidden dependencies.**
+      Builds run in a sandbox with no network access and no access to `/usr`, `/lib`,
+      or other global state, so a package can only use what it explicitly declares.
+  - **Immutability.**
+      Store paths are read-only and never modified after they are built.
+  - **Pinned inputs.**
+      With [flakes](https://nixos.wiki/wiki/Flakes),
+      the exact revision of `nixpkgs` and every other input is recorded in `flake.lock`.
+
+Because each package is identified by the hash of its full dependency graph,
+multiple versions of the same library can coexist without conflict.
+This avoids *dependency hell* and the shared-library conflicts typical of traditional package managers.
+
+Runtime dependencies are found by scanning build outputs for references to other store paths.
+They are baked into binaries (via *RPATH*, *shebangs*, and so on), so nothing is resolved from system state at runtime.
+
+Other consequences:
+
+  - **Atomic upgrades and rollbacks.**
+      A profile is a *symlink tree* pointing into the store,
+      so switching generations is a single atomic symlink swap, and rolling back means pointing at the previous one.
+  - **Garbage collection.**
+      Store paths not reachable from any profile or GC root can be safely deleted with `nix-collect-garbage`.
+  - **Binary caches.**
+      Since a hash uniquely identifies a build, a prebuilt result can be fetched from a cache instead.
+
+### Config Management as Functional Programming
+
+Nix is built on the Nix language, a pure, lazy, functional language.
+Package builds and configurations are expressed as functions and values rather than as imperative scripts that mutate state:
+
+  - **Packages are Functions.**
+      - A package definition is a function from its dependencies to a derivation (a build recipe).
+  - **Purity.**
+      - Like a pure function, a build's output depends only on its arguments, with no side effects on the host system.
+  - **Declarative Configuration.**
+      - The configuration file is the single source of truth.
+      - The entire system is described as a value, and the tooling computes the new state from that description.
+  - **Composition and Reusability.**
+      - Modules, overlays, and overrides are ordinary function composition,
+        so a configuration can be split into reusable parts, parameterized per host, and merged with other configurations.
+  - **Laziness.**
+      - Only what is actually needed is evaluated, so huge package sets like `nixpkgs` stay practical to work with.
+
+## Resources
+
+  - https://nixos.org
+  - https://nix.dev
+  - https://nix-community.github.io/home-manager
+  - https://search.nixos.org/packages

@@ -1,0 +1,14 @@
+# IDE and OS-specific files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Nix build outputs
+result
+result-*
+
+# Env files
+.env
+.env.*
+.direnv/
