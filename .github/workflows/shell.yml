@@ -1,0 +1,23 @@
+name: Shell
+on:
+  pull_request:
+    branches:
+      - main  # Pre-merge validation
+  merge_group:
+    branches:
+      - main  # Merge queue validation
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: ShellCheck
+        uses: neatplatform/actions/shellcheck@main
+        with:
+          path: ./scripts
