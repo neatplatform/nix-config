@@ -28,7 +28,7 @@ Packages are built by functions that do not have side-effects, and they are **im
     scutil --get LocalHostName  # The hostname
     ```
 
-    - Copy an existing host directory to `hosts/<your-hostname>/`, then update its `settings.nix` for the new machine.
+    - Copy an existing host directory to `hosts/<hostname>/`, then update its `settings.nix` for the new machine.
       `flake.nix` picks up every directory under `hosts/` automatically.
     - Run `git add .`, since flakes only see files tracked by git.
       An untracked host directory is silently ignored.
@@ -63,20 +63,26 @@ Packages are built by functions that do not have side-effects, and they are **im
 | `nix-darwin` | Brings NixOS-style declarative config to macOS: system packages, `defaults write` settings, and a Homebrew module. |
 | `nix-homebrew` | Installs Homebrew itself and pins it, along with its taps, through `flake.lock`. |
 | `home-manager` | Declaratively manages your user environment: *CLI tools*, *shell*, *dotfiles*, *git*, etc. |
-| `darwin-rebuild` | The CLI that builds the flake's `darwinConfigurations.<host>` and activates it. |
+| `darwin-rebuild` | The CLI that builds the flake's `darwinConfigurations.<hostname>` and activates it. |
 
 ## Files
 
 ```
-flake.nix                    Entry point: declares inputs (dependencies) and outputs (configs)
-flake.lock                   Auto-generated lockfile pinning exact input revisions; commit it to git
-hosts/<hostname>/            One directory per machine; the name must match `scutil --get LocalHostName`
-  default.nix                TBD
-  settings.nix               Per-host values: platform, username, etc.
-home/default.nix             User environment (home-manager): CLI packages, shells, ssh, git, etc.
-modules/darwin/default.nix   Shared nix-darwin modules, reusable across hosts
-modules/home/default.nix     Shared home-manager modules, reusable across hosts
+flake.nix                Entry point: declares inputs (dependencies) and outputs (configs)
+flake.lock               Auto-generated lockfile pinning exact input revisions; commit it to git
+hosts/<hostname>/        One directory per machine; the name must match `scutil --get LocalHostName`
+  default.nix            System config (nix-darwin): imports modules/darwin, adds host-specific keys and apps
+  home.nix               User config (home-manager): imports modules/home, adds host-specific packages
+  settings.nix           Per-host values: platform, username, git identity, sleep timeouts, etc.
+modules/darwin/          Shared nix-darwin modules, reusable across hosts
+modules/home/            Shared home-manager modules, reusable across hosts
 ```
+
+A module under `modules/` holds config that every host shares.
+A host's `default.nix` and `home.nix` import them and add only what is specific to that machine.
+
+`nix-darwin` and `home-manager` merge lists and attribute sets across modules,
+so a host can extend shared values without repeating them (e.g., add `homebrew.casks` or `home.packages`).
 
 ## Make Targets
 

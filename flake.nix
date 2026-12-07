@@ -1,5 +1,5 @@
 {
-  description = "My personal MacBook, managed declaratively with Nix";
+  description = "Machine configurations, managed declaratively with Nix";
 
   inputs = {
     # The Nix package collection.
@@ -60,7 +60,6 @@
       self,
       nixpkgs,
       nix-darwin,
-      home-manager,
       ...
     }:
     let
@@ -78,10 +77,14 @@
       # `hostname` always comes from the directory name, so the two can never drift apart.
       loadSettings =
         hostname:
+        let
+          settings = import ./hosts/${hostname}/settings.nix;
+        in
         {
           computerName = hostname;
+          homePath = "/Users/${settings.username}";
         }
-        // import ./hosts/${hostname}/settings.nix
+        // settings
         // {
           inherit hostname;
         };
@@ -89,41 +92,15 @@
       # Builds the nix-darwin system for one host from its settings.
       mkHost =
         hostname: settings:
-        let
+        nix-darwin.lib.darwinSystem {
+          # specialArgs makes these values available to every module.
           specialArgs = {
             inherit inputs settings;
           };
-        in
-        nix-darwin.lib.darwinSystem {
-          # specialArgs makes these values available to every module below.
-          inherit specialArgs;
 
-          # nix-darwin merges all of these modules into one system configuration,
+          # nix-darwin merges all modules into one system configuration,
           # so each module can set or extend options declared by any of the others.
-          modules = [
-            ./hosts/${hostname}
-
-            # Adds nix-homebrew options to the system.
-            # Without it, nix-darwin cannot install Homebrew or wire up the tap inputs above.
-            inputs.nix-homebrew.darwinModules.nix-homebrew
-
-            # Runs Home Manager as part of nix-darwin, not as a separate home-manager command.
-            # It adds the `home-manager.users.<name>` option, so the system and
-            # your user environment configurations are applied together, from the same pinned nixpkgs.
-            inputs.home-manager.darwinModules.home-manager
-
-            {
-              # https://nix-community.github.io/home-manager/installation/nix-darwin.html
-              # https://nix-community.github.io/home-manager/options/nix-darwin/home-manager.html
-              home-manager = {
-                useGlobalPkgs = true; # Share nixpkgs with the system
-                useUserPackages = true; # Install into /etc/profiles
-                backupFileExtension = "nix-backup"; # The extension for existing dotfiles backups
-                extraSpecialArgs = specialArgs;
-                users.${settings.username} = import ./home;
-              };
-            }
-          ];
+          modules = [ ./hosts/${hostname} ];
         };
 
       # Platforms that get a formatter and a dev shell, independent of any host.
@@ -132,6 +109,10 @@
         "aarch64-linux"
         "x86_64-linux"
       ];
+
+      # Partially applies lib.genAttrs to the list of platforms.
+      # The resulting function takes a function and returns an attribute set
+      # mapping each platform to the result of applying that function to it.
       eachPlatform = lib.genAttrs platforms;
     in
     {
