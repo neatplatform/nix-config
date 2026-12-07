@@ -1,7 +1,9 @@
-# Every configurable parameter for this machine.
-#
-# flake.nix imports this file and passes it to all modules as `settings`.
-# `hostname` is added automatically from the directory name (hosts/<hostname>).
+## Every configurable parameter for this machine.
+##
+## flake.nix imports this file and passes it to all modules as `settings`.
+## `hostname` is added automatically from the directory name (hosts/<hostname>).
+##
+
 {
   platform = "aarch64-darwin"; # Apple Silicon
   username = "milad"; # Run `whoami` to get the username
@@ -22,6 +24,6 @@
   git = {
     name = "Milad Irannejad";
     email = "moorara@users.noreply.github.com"; # Must match the GPG key UID below
-    signingkey = "83D922682700B3AC";
+    signingKey = "83D922682700B3AC";
   };
 }
