@@ -109,5 +109,5 @@ clean: ## Remove ./result symlinks left by builds
 help: ## Show this help
 	@awk 'BEGIN { FS = ":.*## " } \
 		/^####/ { printf "\n\033[1m%s\033[0m\n\n", substr($$0, 6) } \
-		/^[a-zA-Z_-]+:.*## / { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+		/^[a-zA-Z0-9._-]+:.*## / { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo
