@@ -24,6 +24,9 @@
     shellcheck
     shfmt
 
+    # YAML
+    yamllint
+
     # Infrastructure
     opentofu
 
