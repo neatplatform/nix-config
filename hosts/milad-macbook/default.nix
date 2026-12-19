@@ -43,6 +43,9 @@
 
       # Media
       "spotify"
+
+      # Virtualization
+      "utm"
     ];
 
     # Mac App Store apps, keyed by name with their App Store ID (find IDs with `mas search <name>`).
