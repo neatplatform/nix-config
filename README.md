@@ -26,27 +26,30 @@ Packages are built by functions that do not have side-effects, and they are **im
     ```bash
     whoami                      # The username
     scutil --get LocalHostName  # The hostname
+    make hosts                  # The hosts this flake already defines
     ```
 
     - Copy an existing host directory to `hosts/<hostname>/`, then update its `settings.nix` for the new machine.
       `flake.nix` picks up every directory under `hosts/` automatically.
     - Run `git add .`, since flakes only see files tracked by git.
       An untracked host directory is silently ignored.
+    - Run `make build` to check that the new host's config builds, without activating it.
 
-3. Sign in to the App Store app (needed for `masApps`), then build and activate the config.
-   The first time, `darwin-rebuild` is not installed yet, so run it from nix-darwin directly:
+3. Sign in to the App Store app (needed for `masApps`), then build and activate the config:
 
     ```bash
-    sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake .
+    make switch
     ```
 
     If activation stops on existing files in `/etc` (e.g., `/etc/bashrc`, `/etc/zshrc`),
-    rename each one with a `.before-nix-darwin` suffix and run the command again.
+    rename each one with a `.before-nix-darwin` suffix and run `make switch` again.
 
-4. From then on, apply changes with:
+4. From then on, edit the config and apply changes with:
 
     ```bash
-    sudo darwin-rebuild switch --flake .
+    make diff      # Build and show what would change, without activating
+    make switch    # Build and activate
+    make rollback  # Roll back to the previous generation if something breaks
     ```
 
 ## Concepts
