@@ -4,7 +4,7 @@
 ## Only what is specific to this machine belongs here.
 ##
 
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [ ../../modules/home ];
 

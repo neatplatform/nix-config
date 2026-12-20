@@ -29,17 +29,18 @@
       "google-drive"
       "adobe-acrobat-reader"
 
-      # Productivity
-      "obsidian"
-
-      # Development
-      "claude-code"
-
       # Communication
       "slack"
       "discord"
       "telegram"
       "whatsapp"
+
+      # Productivity
+      "obsidian"
+
+      # AI
+      "claude" # Claude desktop app
+      "claude-code" # Claude Code CLI
 
       # Media
       "spotify"
