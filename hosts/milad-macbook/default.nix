@@ -29,20 +29,24 @@
       "google-drive"
       "adobe-acrobat-reader"
 
-      # Productivity
-      "obsidian"
-
-      # Development
-      "claude-code"
-
       # Communication
       "slack"
       "discord"
       "telegram"
       "whatsapp"
 
+      # Productivity
+      "obsidian"
+
+      # AI
+      "claude" # Claude desktop app
+      "claude-code" # Claude Code CLI
+
       # Media
       "spotify"
+
+      # Virtualization
+      "utm"
     ];
 
     # Mac App Store apps, keyed by name with their App Store ID (find IDs with `mas search <name>`).
