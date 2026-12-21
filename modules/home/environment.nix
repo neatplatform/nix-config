@@ -61,6 +61,10 @@
 
     # Files to link into ~/.config, keyed by path relative to it.
     # Use it only for tools that have no programs.<name> module.
-    configFile = { };
+    configFile = {
+      # Terminal.app profiles. They are only linked, not imported.
+      # To import one: open ~/.config/terminal/<name>.terminal
+      "terminal".source = ./terminal;
+    };
   };
 }

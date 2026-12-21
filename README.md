@@ -52,6 +52,53 @@ Packages are built by functions that do not have side-effects, and they are **im
     make rollback  # Roll back to the previous generation if something breaks
     ```
 
+### Set Up Terminal
+
+After running `make switch` for the first time on a new machine,
+import the Terminal profiles and set the login shell manually.
+
+#### Import Terminal Profiles
+
+The macOS Terminal profiles are stored in `modules/home/terminal/`,
+and `make switch` links them into `~/.config/terminal/`.
+
+1. Import the profiles you want. Each command opens a new window and adds the profile to Terminal:
+
+    ```bash
+    open ~/.config/terminal/"<name>.terminal"
+    ```
+
+2. In **Terminal > Settings > Profiles**, select a profile and click **Default**.
+
+Nix only links the files and does not import them,
+since Terminal has no declarative way to load profiles from a directory.
+Running `open` on every switch would open new windows and could add duplicate profiles.
+
+Changes made in Terminal are not saved back to this repo.
+To keep them, export the profile from the same settings page and replace its file in `modules/home/terminal/`.
+
+#### Set Default Shell
+
+Nix installs and configures *fish*, and adds it to `/etc/shells` so macOS accepts it as a login shell.
+It does not set fish as your login shell, because your user account was created by macOS and is managed by macOS, not Nix.
+`modules/darwin/users.nix` sets `shell = pkgs.fish`, but `nix-darwin` applies that only to the users in `users.knownUsers`.
+
+Do not add your user to `users.knownUsers` to work around this.
+That list is for accounts that `nix-darwin` owns, meaning it can create them and also **delete** them:
+a user that stays in the list but is no longer defined in the config can be deleted on the next switch.
+The [nix-darwin documentation](https://nix-darwin.github.io/nix-darwin/manual/#opt-users.knownUsers)
+advises not to add the admin user or other system users to it.
+
+1. Change your login shell, and enter your macOS password when prompted:
+
+    ```bash
+    chsh -s /run/current-system/sw/bin/fish
+    ```
+
+2. Open a new terminal window and check that the login shell has changed:
+
+This is needed once per machine. The path always points to the current version of fish, so updates do not break it.
+
 ### Set Up Git
 
 This config sets up Git, SSH, and commit signing, but private keys are never checked in.
