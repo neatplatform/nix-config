@@ -151,7 +151,7 @@ in
 
       dock = {
         orientation = "bottom";
-        tilesize = 40;
+        tilesize = 48;
         magnification = false;
         autohide = false;
         launchanim = true;
