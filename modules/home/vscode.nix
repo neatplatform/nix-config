@@ -35,11 +35,16 @@
         "explorer.confirmDragAndDrop" = false;
         "terminal.integrated.defaultProfile.osx" = "zsh";
         "terminal.integrated.shellIntegration.history" = 10000;
-        "go.toolsManagement.autoUpdate" = true;
+
         "yaml.disableSchemaDetection" = [
           "**/.github/workflows/*.yml"
           "**/.github/workflows/*.yaml"
         ];
+
+        "go.toolsManagement.autoUpdate" = true;
+
+        "claudeCode.newLook" = true;
+        "claudeCode.hideOnboarding" = true;
       };
     };
   };
