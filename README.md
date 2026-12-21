@@ -22,6 +22,7 @@ Packages are built by functions that do not have side-effects, and they are **im
     ```
 
 2. On a new machine, add a host for it. Skip this step if the machine already has one.
+   The `/bootstrap-host` skill can guide you through this step and the rest of the setup.
 
     ```bash
     whoami                      # The username
