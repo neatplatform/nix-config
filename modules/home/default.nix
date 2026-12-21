@@ -9,12 +9,12 @@
 { lib, settings, ... }:
 {
   imports = [
+    ./applications
     ./environment.nix
     ./shell
     ./cli.nix
     ./ssh.nix
     ./git.nix
-    ./vscode.nix
   ];
 
   # https://nix-community.github.io/home-manager/options/home-manager/home.html
