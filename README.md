@@ -168,6 +168,8 @@ hosts/<hostname>/        One directory per machine; the name must match `scutil 
   settings.nix           Per-host values: platform, username, git identity, sleep timeouts, etc.
 modules/darwin/          Shared nix-darwin modules, reusable across hosts
 modules/home/            Shared home-manager modules, reusable across hosts
+scripts/                 Bash scripts behind the Makefile targets and their shared helpers
+Makefile                 Shortcuts for common operations; run `make` to list them all
 ```
 
 A module under `modules/` holds config that every host shares.
