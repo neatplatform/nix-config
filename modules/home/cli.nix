@@ -3,8 +3,8 @@
 
 {
   home.shellAliases = {
-    ls = "eza -lah --git --group-directories-first";
-    lt = "eza --tree --level=2";
+    ls = "eza -lah --git --group-directories-first --icons=never";
+    lt = "eza --tree --level=2 --group-directories-first --icons=never";
   };
 
   programs = {
