@@ -8,8 +8,7 @@
 ## Firefox reads them as enterprise policies, which work no matter how the app was installed.
 ##
 
-{ ... }:
-{
+_: {
   # https://nix-community.github.io/home-manager/options/home-manager/programs/firefox.html
   programs.firefox = {
     enable = true;
