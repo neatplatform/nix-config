@@ -1,7 +1,7 @@
 ## Visual Studio Code installation, extensions, and user settings.
 ##
 
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   # https://nix-community.github.io/home-manager/options/home-manager/programs/vscode.html
   programs.vscode = {
@@ -24,6 +24,7 @@
         hashicorp.hcl
         redhat.vscode-yaml
         github.vscode-github-actions
+        jnoortheen.nix-ide
         anthropic.claude-code
       ];
 
@@ -36,15 +37,23 @@
         "terminal.integrated.defaultProfile.osx" = "zsh";
         "terminal.integrated.shellIntegration.history" = 10000;
 
+        # Claude Code extension
+        "claudeCode.newLook" = true;
+        "claudeCode.hideOnboarding" = true;
+
+        # Go extension
+        "go.toolsManagement.autoUpdate" = true;
+
+        # Leave workflow file validation.
         "yaml.disableSchemaDetection" = [
           "**/.github/workflows/*.yml"
           "**/.github/workflows/*.yaml"
         ];
 
-        "go.toolsManagement.autoUpdate" = true;
-
-        "claudeCode.newLook" = true;
-        "claudeCode.hideOnboarding" = true;
+        # Nix IDE extension
+        "nix.enableLanguageServer" = true;
+        "nix.serverPath" = lib.getExe pkgs.nixd;
+        "nix.serverSettings".nixd.formatting.command = [ (lib.getExe pkgs.nixfmt) ];
       };
     };
   };
