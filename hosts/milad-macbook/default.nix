@@ -14,9 +14,16 @@
   # Authorized keys for SSH into this machine (see modules/darwin/users.nix).
   users.users.${settings.username}.openssh.authorizedKeys.keys = [ ];
 
-  # Apps installed with Homebrew on this host.
+  # Homebrew packages for this host.
   # The shared Homebrew setup (taps, cleanup, etc.) is in modules/darwin/homebrew.nix.
   homebrew = {
+    # Formulae for tools that cannot be installed with nixpkgs.
+    brews = [
+      # AI
+      "hermes-agent" # Hermes CLI
+    ];
+
+    # Casks for apps that cannot be installed with nix.
     casks = [
       # Security
       "1password"
@@ -39,6 +46,7 @@
       "obsidian"
 
       # AI
+      "hermes-desktop" # Hermes desktop app
       "claude" # Claude desktop app
       "claude-code" # Claude Code CLI
 

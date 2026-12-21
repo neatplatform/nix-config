@@ -122,7 +122,6 @@ in
         NSAutomaticDashSubstitutionEnabled = false;
 
         # Trackpad/Mouse
-        "com.apple.mouse.tapBehavior" = 1; # Tap to click
         "com.apple.swipescrolldirection" = true; # Natural scrolling
         "com.apple.trackpad.scaling" = 3.0; # Tracking speed: maximum
 
@@ -152,7 +151,7 @@ in
 
       dock = {
         orientation = "bottom";
-        tilesize = 40;
+        tilesize = 48;
         magnification = false;
         autohide = false;
         launchanim = true;
@@ -180,7 +179,7 @@ in
 
       trackpad = {
         ActuateDetents = true; # Enable haptic feedback
-        Clicking = true; # Tap to click
+        Clicking = false; # Disable tap to click
         Dragging = false; # Disable dragging with tap
         TrackpadRightClick = true; # Enable two-finger right click
         TrackpadRotate = true; # Enable two-finger rotation
@@ -243,6 +242,27 @@ in
         "com.apple.AdLib" = {
           allowApplePersonalizedAdvertising = false;
           allowIdentifierForAdvertising = false;
+        };
+
+        # Keyboard input sources (log out and back in to apply).
+        # This replaces the whole list, so every layout must be listed here.
+        "com.apple.HIToolbox" = {
+          AppleEnabledInputSources = [
+            {
+              InputSourceKind = "Keyboard Layout";
+              "KeyboardLayout ID" = 29;
+              "KeyboardLayout Name" = "Canadian";
+            }
+            {
+              InputSourceKind = "Keyboard Layout";
+              "KeyboardLayout ID" = -2901;
+              "KeyboardLayout Name" = "Persian-ISIRI 2901"; # Shown as "Persian – Standard"
+            }
+            {
+              InputSourceKind = "Non Keyboard Input Method";
+              "Bundle ID" = "com.apple.CharacterPaletteIM"; # Emoji & Symbols
+            }
+          ];
         };
       };
     };
