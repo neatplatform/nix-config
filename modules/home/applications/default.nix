@@ -3,7 +3,8 @@
 
 {
   imports = [
-    ./vscode.nix
+    ./dia.nix
     ./firefox.nix
+    ./vscode.nix
   ];
 }
