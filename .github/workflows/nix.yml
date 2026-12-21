@@ -2,17 +2,39 @@ name: Nix
 on:
   pull_request:
     branches:
-      - main  # Pre-merge validation
+      - main # Pre-merge validation
   merge_group:
     branches:
-      - main  # Merge queue validation
+      - main # Merge queue validation
 
 permissions:
   contents: read
 
 jobs:
+  check-paths:
+    runs-on: ubuntu-latest
+    outputs:
+      nix-changed: ${{ steps.nix.outputs.changed }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Check nix
+        id: nix
+        uses: neatplatform/actions/check-paths@main
+        with:
+          paths: |
+            *.nix
+            ./flake.lock
+            ./hosts/**
+            ./modules/**
+            ./scripts/**
+            ./Makefile
+            ./statix.toml
+
   lint:
     name: Lint
+    needs: check-paths
+    if: needs.check-paths.outputs.nix-changed == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -24,6 +46,8 @@ jobs:
 
   eval:
     name: Evaluate
+    needs: check-paths
+    if: needs.check-paths.outputs.nix-changed == 'true'
     runs-on: macos-latest
     steps:
       - name: Checkout Repository
