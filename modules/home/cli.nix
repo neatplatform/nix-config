@@ -3,8 +3,8 @@
 
 {
   home.shellAliases = {
-    ls = "eza -lah --git --group-directories-first --icons=never";
-    lt = "eza --tree --level=2 --group-directories-first --icons=never";
+    ls = "eza -lah --git --group-directories-first";
+    lt = "eza --tree --level=2 --group-directories-first";
   };
 
   programs = {
@@ -42,7 +42,7 @@
       enable = true;
       git = true;
       colors = "auto";
-      icons = "auto";
+      icons = "never";
     };
 
     # GitHub CLI
