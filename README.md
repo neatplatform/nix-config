@@ -52,6 +52,48 @@ Packages are built by functions that do not have side-effects, and they are **im
     make rollback  # Roll back to the previous generation if something breaks
     ```
 
+### Set Up Git
+
+This config sets up Git, SSH, and commit signing, but private keys are never checked in.
+After running `make switch` for the first time on a new machine, add the keys manually:
+
+1. Generate an SSH key for this machine, and set a passphrase when prompted:
+
+    ```bash
+    ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -C "<hostname>"
+    ```
+
+2. Load the key into `ssh-agent` and save its passphrase in the macOS Keychain:
+
+    ```bash
+    ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+    ```
+
+3. Copy the public key, then add it to GitHub under **Settings > SSH and GPG keys** as an *authentication key*:
+
+    ```bash
+    cat ~/.ssh/id_ed25519.pub | pbcopy
+    ```
+
+4. Download the **private** GPG key from your *password manager*, import it, and delete the downloaded file:
+
+    ```bash
+    gpg --import <file>
+    rm <file>
+    ```
+
+5. Check that the GPG key is listed, and that its ID and email match `settings.git` in `hosts/<hostname>/settings.nix`:
+
+    ```bash
+    gpg --list-secret-keys --keyid-format long
+    ```
+
+6. Check that GitHub accepts the SSH key. It should greet you by your username:
+
+    ```bash
+    ssh -T git@github.com
+    ```
+
 ## Concepts
 
 | Component | Description |
