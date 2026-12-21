@@ -85,8 +85,12 @@ lint: ## Check formatting, anti-patterns (statix) and dead code (deadnix)
 eval: ## Check the flake and evaluate every host's config
 	@scripts/eval.sh
 
+.PHONY: shellcheck
+shellcheck: ## Check the shell scripts with ShellCheck
+	@source scripts/common.sh && tool shellcheck -x scripts/*.sh
+
 .PHONY: ci
-ci: lint eval ## Run all CI checks locally
+ci: lint eval shellcheck ## Run all CI checks locally
 
 
 #### Store

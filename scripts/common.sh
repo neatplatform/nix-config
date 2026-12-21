@@ -42,7 +42,7 @@ hosts() {
 # Run a command as root.
 # sudo looks up commands in its own secure_path, not in the user's PATH,
 # so it cannot find commands installed by Nix.
-# This function resolves the command in the user's PATHand passes its full path to sudo,
+# This function resolves the command in the user's PATH and passes its full path to sudo,
 # so the command runs even if it is not installed system-wide.
 as_root() {
   local cmd
