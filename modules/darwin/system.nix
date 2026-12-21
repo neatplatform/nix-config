@@ -243,6 +243,27 @@ in
           allowApplePersonalizedAdvertising = false;
           allowIdentifierForAdvertising = false;
         };
+
+        # Keyboard input sources (log out and back in to apply).
+        # This replaces the whole list, so every layout must be listed here.
+        "com.apple.HIToolbox" = {
+          AppleEnabledInputSources = [
+            {
+              InputSourceKind = "Keyboard Layout";
+              "KeyboardLayout ID" = 29;
+              "KeyboardLayout Name" = "Canadian";
+            }
+            {
+              InputSourceKind = "Keyboard Layout";
+              "KeyboardLayout ID" = -2901;
+              "KeyboardLayout Name" = "Persian-ISIRI 2901"; # Shown as "Persian – Standard"
+            }
+            {
+              InputSourceKind = "Non Keyboard Input Method";
+              "Bundle ID" = "com.apple.CharacterPaletteIM"; # Emoji & Symbols
+            }
+          ];
+        };
       };
     };
 
