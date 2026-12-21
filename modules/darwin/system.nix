@@ -122,7 +122,6 @@ in
         NSAutomaticDashSubstitutionEnabled = false;
 
         # Trackpad/Mouse
-        "com.apple.mouse.tapBehavior" = 1; # Tap to click
         "com.apple.swipescrolldirection" = true; # Natural scrolling
         "com.apple.trackpad.scaling" = 3.0; # Tracking speed: maximum
 
@@ -180,7 +179,7 @@ in
 
       trackpad = {
         ActuateDetents = true; # Enable haptic feedback
-        Clicking = true; # Tap to click
+        Clicking = false; # Disable tap to click
         Dragging = false; # Disable dragging with tap
         TrackpadRightClick = true; # Enable two-finger right click
         TrackpadRotate = true; # Enable two-finger rotation
