@@ -22,6 +22,7 @@
         rust-lang.rust-analyzer
         ms-python.python
         hashicorp.hcl
+        hashicorp.terraform
         redhat.vscode-yaml
         github.vscode-github-actions
         jnoortheen.nix-ide
