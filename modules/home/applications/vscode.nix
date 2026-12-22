@@ -18,15 +18,20 @@
 
       # https://search.nixos.org/packages?query=vscode-extensions
       extensions = with pkgs.vscode-extensions; [
+        # AI
+        anthropic.claude-code
+
+        # Languages
         golang.go
-        rust-lang.rust-analyzer
         ms-python.python
+        rust-lang.rust-analyzer
+        drblury.protobuf-vsc
+        jnoortheen.nix-ide
+
+        # Infrastructure and CI
         hashicorp.hcl
         hashicorp.terraform
-        redhat.vscode-yaml
         github.vscode-github-actions
-        jnoortheen.nix-ide
-        anthropic.claude-code
       ];
 
       # Written to ~/Library/Application Support/Code/User/settings.json
@@ -44,12 +49,6 @@
 
         # Go extension
         "go.toolsManagement.autoUpdate" = true;
-
-        # Leave workflow file validation.
-        "yaml.disableSchemaDetection" = [
-          "**/.github/workflows/*.yml"
-          "**/.github/workflows/*.yaml"
-        ];
 
         # Nix IDE extension
         "nix.enableLanguageServer" = true;
